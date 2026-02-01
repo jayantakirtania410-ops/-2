@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Service - Install App</title>
+    <meta name="theme-color" content="#FFC107">
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlB1YmxpYyBTZXJ2aWNlIiwKICAic2hvcnRfbmFtZSI6ICJQdWJsaWMiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRofmNvbG9yIjogIiMwQjBFOTExIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS81MTIvMjg1MC8yODUwMzA5LnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIgogICAgfQogIF0KfQ==">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        :root { --main: #FFC107; --bg: #0B0E11; }
+        body { background: var(--bg); color: white; font-family: sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-prime { background: linear-gradient(135deg, #FFC107, #FF9800); color: black; font-weight: 800; border-radius: 12px; }
+        .input-style { width: 100%; background: rgba(255,255,255,0.07); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); outline: none; margin-bottom: 12px; }
+        .cat-card { border: 2px solid transparent; cursor: pointer; background: rgba(255,255,255,0.03); transition: 0.3s; }
+        .cat-card.active { border-color: var(--main); background: rgba(255, 193, 7, 0.15); }
+    </style>
+</head>
+<body>
+
+<div id="install-banner" class="hidden fixed bottom-4 left-4 right-4 z-[200] glass p-4 rounded-2xl flex items-center justify-between border-2 border-amber-500 animate__animated animate__slideInUp">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center text-black font-bold">P</div>
+        <div>
+            <p class="text-sm font-bold">অ্যাপটি ডাউনলোড করুন</p>
+            <p class="text-[10px] opacity-60">সহজে রাইড বুক করার জন্য</p>
+        </div>
+    </div>
+    <button id="install-btn" class="bg-amber-500 text-black px-4 py-2 rounded-xl font-bold text-xs shadow-lg">INSTALL</button>
+</div>
+
+<nav class="p-4 flex justify-between items-center glass sticky top-0 z-[100]">
+    <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-amber-500 rounded text-black font-bold flex items-center justify-center">P</div>
+        <h1 class="font-black italic">PUBLIC SERVICE</h1>
+    </div>
+    <div class="flex gap-2 text-[10px]">
+        <button onclick="showPage('cust')" class="px-3 py-1 bg-white/10 rounded-full">USER</button>
+        <button onclick="showPage('drive')" class="px-3 py-1 bg-white/10 rounded-full">DRIVER</button>
+        <button onclick="showPage('admin')" class="px-3 py-1 bg-amber-500 text-black rounded-full">ADMIN</button>
+    </div>
+</nav>
+
+<div class="max-w-md mx-auto p-4">
+    <div id="page-cust">
+        <div id="booking-area" class="glass p-6 rounded-[30px] space-y-3">
+            <h2 class="text-xl font-bold">রাইড বুকিং</h2>
+            <input type="text" id="c-name" placeholder="আপনার নাম" class="input-style">
+            <input type="tel" id="c-phone" placeholder="ফোন নম্বর" class="input-style">
+            <input type="text" id="p-up" placeholder="কোথা থেকে (পিকআপ)" class="input-style">
+            <input type="text" id="d-off" placeholder="কোথায় যাবেন (ড্রপ)" class="input-style">
+            
+            <div class="grid grid-cols-4 gap-2 py-2">
+                <div onclick="setCat('Bike')" id="cat-Bike" class="cat-card active p-2 rounded-xl text-center text-[10px]">🏍️<br>Bike</div>
+                <div onclick="setCat('Toto')" id="cat-Toto" class="cat-card p-2 rounded-xl text-center text-[10px]">🛺<br>Toto</div>
+                <div onclick="setCat('Car')" id="cat-Car" class="cat-card p-2 rounded-xl text-center text-[10px]">🚗<br>Car</div>
+                <div onclick="setCat('Parcel')" id="cat-Parcel" class="cat-card p-2 rounded-xl text-center text-[10px]">📦<br>Parcel</div>
+            </div>
+            <button onclick="sendBooking()" class="btn-prime w-full py-5 text-lg">বুকিং পাঠান</button>
+        </div>
+
+        <div id="searching-ui" class="hidden glass p-10 rounded-[40px] text-center space-y-4">
+            <div class="loader mx-auto"></div>
+            <p class="animate-pulse">ড্রাইভার খোঁজা হচ্ছে...</p>
+        </div>
+
+        <div id="ride-confirmed" class="hidden glass p-6 rounded-[30px] border-2 border-green-500 animate__animated animate__bounceIn">
+            <h3 class="text-green-400 font-bold mb-2">ড্রাইভার আপনার রাইড নিয়েছে!</h3>
+            <p id="res-dr-name" class="text-xl font-bold">---</p>
+            <p id="res-dr-vnum" class="text-xs opacity-60">---</p>
+            <a id="res-dr-call" href="#" class="btn-prime w-full py-4 mt-4 block text-center">📞 কল দিন</a>
+        </div>
+    </div>
+
+    <div id="page-drive" class="hidden">
+        <div id="dr-login-box" class="glass p-6 rounded-[30px]">
+            <h3 class="text-xl font-bold mb-4">ড্রাইভার পোর্টাল</h3>
+            <input type="tel" id="dr-phone" placeholder="ফোন নম্বর" class="input-style">
+            <input type="text" id="dr-name" placeholder="আপনার নাম (নতুনদের জন্য)" class="input-style">
+            <input type="text" id="dr-vnum" placeholder="গাড়ির নম্বর (নতুনদের জন্য)" class="input-style">
+            <button onclick="drLogin()" class="btn-prime w-full py-4">লগইন করুন</button>
+        </div>
+
+        <div id="dr-feed" class="hidden relative min-h-[400px]">
+            <div id="dr-lock-screen" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-8 rounded-[30px] text-center">
+                <span class="text-5xl mb-4">🔒</span>
+                <h2 class="text-xl font-bold text-amber-500">আইডি লক আছে</h2>
+                <p class="text-xs opacity-70 mt-2">অ্যাক্টিভ করতে ৳৫০ পেমেন্ট করুন</p>
+                <div class="mt-6 p-4 bg-white/5 border border-white/10 rounded-2xl w-full text-xs">
+                    <p class="opacity-50">UPI: jayantakirtania410@gmail.com</p>
+                    <p class="mt-2 font-bold text-amber-500">Admin: 6289071110</p>
+                </div>
+            </div>
+            <div id="live-rides" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <div id="page-admin" class="hidden">
+        <div id="adm-login-box" class="glass p-6 rounded-3xl">
+            <input type="password" id="adm-pin" placeholder="অ্যাডমিন পিন" class="input-style">
+            <button onclick="admAuth()" class="btn-prime w-full py-4">অ্যাডমিন প্রবেশ</button>
+        </div>
+        <div id="adm-panel" class="hidden space-y-3 mt-4"></div>
+    </div>
+</div>
+
+<script>
+// Firebase Setup
+const firebaseConfig = {
+    apiKey: "AIzaSyCdgkIjVju1HfuP4w9acVsjvASUqmM_ZPo",
+    databaseURL: "https://cab-share-app-d9183-default-rtdb.firebaseio.com",
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let currentDriver = null;
+let selectedCat = 'Bike';
+let deferredPrompt;
+
+// --- INSTALL APP LOGIC ---
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').classList.remove('hidden');
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            document.getElementById('install-banner').classList.add('hidden');
+        }
+        deferredPrompt = null;
+    }
+});
+
+function showPage(p) {
+    document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden'));
+    document.getElementById('page-' + p).classList.remove('hidden');
+}
+
+function setCat(c) {
+    selectedCat = c;
+    document.querySelectorAll('.cat-card').forEach(el => el.classList.remove('active'));
+    document.getElementById('cat-'+c).classList.add('active');
+}
+
+// --- CUSTOMER LOGIC ---
+function sendBooking() {
+    const name = document.getElementById('c-name').value;
+    const phone = document.getElementById('c-phone').value;
+    const p = document.getElementById('p-up').value;
+    const d = document.getElementById('d-off').value;
+
+    if(!name || !phone || !p) return alert("তথ্য অসম্পূর্ণ");
+
+    const ref = db.ref('rides').push();
+    const id = ref.key;
+    ref.set({ name, phone, p, d, cat: selectedCat, status: 'pending' });
+
+    document.getElementById('booking-area').classList.add('hidden');
+    document.getElementById('searching-ui').classList.remove('hidden');
+
+    db.ref('rides/'+id).on('value', snap => {
+        const ride = snap.val();
+        if(ride.status === 'accepted') {
+            document.getElementById('searching-ui').classList.add('hidden');
+            document.getElementById('ride-confirmed').classList.remove('hidden');
+            document.getElementById('res-dr-name').innerText = ride.dr_name;
+            document.getElementById('res-dr-vnum').innerText = "গাড়ি: " + ride.dr_vnum;
+            document.getElementById('res-dr-call').href = "tel:" + ride.dr_phone;
+        }
+    });
+}
+
+// --- DRIVER LOGIC ---
+function drLogin() {
+    const ph = document.getElementById('dr-phone').value;
+    if(!ph) return alert("নম্বর দিন");
+
+    db.ref('drivers/'+ph).once('value', snap => {
+        if(snap.exists()){
+            startDrSession(ph);
+        } else {
+            const name = document.getElementById('dr-name').value;
+            const vnum = document.getElementById('dr-vnum').value;
+            if(!name || !vnum) return alert("নতুন হলে নাম ও গাড়ির নম্বর দিন");
+            db.ref('drivers/'+ph).set({ name, ph, vnum, active: false, expiry: 0 })
+            .then(() => startDrSession(ph));
+        }
+    });
+}
+
+function startDrSession(ph) {
+    currentDriver = ph;
+    document.getElementById('dr-login-box').classList.add('hidden');
+    document.getElementById('dr-feed').classList.remove('hidden');
+
+    db.ref('drivers/'+ph).on('value', snap => {
+        const d = snap.val();
+        const lock = document.getElementById('dr-lock-screen');
+        (d.active && d.expiry > Date.now()) ? lock.classList.add('hidden') : lock.classList.remove('hidden');
+    });
+
+    db.ref('rides').on('value', snap => {
+        const list = document.getElementById('live-rides');
+        list.innerHTML = '';
+        snap.forEach(child => {
+            const r = child.val();
+            if(r.status === 'pending'){
+                list.innerHTML += `
+                <div class="glass p-5 rounded-2xl border-l-4 border-amber-500">
+                    <span class="bg-amber-500 text-black text-[10px] px-2 py-1 rounded font-bold">${r.cat}</span>
+                    <p class="mt-2 text-sm font-bold">📍 ${r.p} <br> 🏁 ${r.d}</p>
+                    <button onclick="acceptRide('${child.key}')" class="btn-prime w-full mt-3 py-2 text-xs">ভাড়া ধরুন</button>
+                </div>`;
+            }
+        });
+    });
+}
+
+function acceptRide(id) {
+    db.ref('drivers/'+currentDriver).once('value', snap => {
+        const d = snap.val();
+        db.ref('rides/'+id).update({
+            status: 'accepted', dr_name: d.name, dr_phone: d.ph, dr_vnum: d.vnum
+        });
+        alert("ভাড়া গৃহীত হয়েছে!");
+    });
+}
+
+// --- ADMIN LOGIC ---
+function admAuth() {
+    if(document.getElementById('adm-pin').value === '787648255'){
+        document.getElementById('adm-login-box').classList.add('hidden');
+        document.getElementById('adm-panel').classList.remove('hidden');
+        loadAdm();
+    }
+}
+
+function loadAdm() {
+    db.ref('drivers').on('value', snap => {
+        const p = document.getElementById('adm-panel');
+        p.innerHTML = '<h3 class="font-bold">ড্রাইভার লিস্ট</h3>';
+        snap.forEach(child => {
+            const d = child.val();
+            const active = d.active && d.expiry > Date.now();
+            p.innerHTML += `
+            <div class="glass p-4 rounded-xl flex justify-between items-center text-xs">
+                <div><b>${d.name}</b><br>${d.ph}</div>
+                <button onclick="approve('${d.ph}')" class="px-3 py-2 rounded ${active?'bg-red-500/20 text-red-500':'bg-green-500 text-black font-bold'}">
+                    ${active ? 'অ্যাক্টিভ' : 'অ্যাপ্রুভ'}
+                </button>
+            </div>`;
+        });
+    });
+}
+
+function approve(ph) {
+    db.ref('drivers/'+ph).update({ active: true, expiry: Date.now() + (30*24*60*60*1000) });
+}
+</script>
+</body>
+</html>
